@@ -19,8 +19,8 @@ import (
 	"zephycube/pelicanconsole/update"
 )
 
-// appVersion is overridden at build time: -ldflags "-X main.appVersion=1.6.3"
-var appVersion = "1.6.3"
+// appVersion is overridden at build time: -ldflags "-X main.appVersion=1.7.0"
+var appVersion = "1.7.0"
 
 const appTitle = "ZephyCube Pelican Console"
 const mainClass = "ZCPelicanMain"
@@ -75,6 +75,7 @@ const (
 	idArmorEnch
 	idSilk
 	idEggFilter
+	idEnchEdit
 	idThorns
 
 	idCtxConnect = 3001 + iota
@@ -128,7 +129,7 @@ type App struct {
 	lEffect, cbEffect, lFor, eEffDur, lLvl, eEffLvl uintptr
 	bEffApply, bEffClear                            uintptr
 	lGive, cbItem, lQty, eGiveQty, bGive            uintptr
-	tGiveEnch, tSilk, tThorns                       uintptr
+	tGiveEnch, tSilk, tThorns, bEnchEdit            uintptr
 	lArmor, cbArmor, tArmorEnch, bArmorGive         uintptr
 	quickLabels                                     []uintptr
 	bedrock                                         bool
@@ -410,6 +411,7 @@ func (a *App) build() {
 	a.tGiveEnch = w.Toggle("Max ench.", idGiveEnch, false)
 	a.tSilk = w.Toggle("Silk touch", idSilk, false)
 	a.tThorns = w.Toggle("Thorns", idThorns, true)
+	a.bEnchEdit = w.Btn("Enchants…", idEnchEdit, kSegment)
 	a.lArmor = w.Label("Armor", 0)
 	a.cbArmor = w.Ctl("COMBOBOX", "", WS_TABSTOP|WS_VSCROLL|CBS_DROPDOWNLIST, 0, idArmorMat, roleCombo)
 	comboSet(a.cbArmor, gear.ArmorMaterials)
@@ -421,7 +423,7 @@ func (a *App) build() {
 	}
 	surf(a.lPlayer, a.bClearInv, a.lMode, a.bGamemode, a.lTele, a.bTP, a.bSummon,
 		a.lEffect, a.lFor, a.lLvl, a.bEffApply, a.bEffClear, a.lGive, a.lQty, a.bGive,
-		a.tGiveEnch, a.tSilk, a.tThorns, a.lArmor, a.tArmorEnch, a.bArmorGive)
+		a.tGiveEnch, a.tSilk, a.tThorns, a.bEnchEdit, a.lArmor, a.tArmorEnch, a.bArmorGive)
 	a.setEdition(false)
 
 	// quick card
@@ -711,7 +713,7 @@ func (a *App) layout(cw, ch int) {
 		{outlined: true, items: []layoutItem{{a.lEffect, S(42), false}, {a.cbEffect, S(150), true}, {a.lFor, S(22), false}, {a.eEffDur, S(62), false},
 			{a.lLvl, S(22), false}, {a.eEffLvl, S(32), false}, {a.bEffApply, S(52), false}, {a.bEffClear, S(50), false}}},
 		{outlined: true, items: []layoutItem{{a.lGive, S(32), false}, {a.cbItem, S(190), true}, {a.lQty, S(14), false}, {a.eGiveQty, S(40), false}, {a.tGiveEnch, S(74), false}, {a.tSilk, S(76), false}, {a.bGive, S(48), false}}},
-		{outlined: true, items: []layoutItem{{a.lArmor, S(40), false}, {a.cbArmor, S(96), true}, {a.tArmorEnch, S(94), false}, {a.tThorns, S(64), false}, {a.bArmorGive, S(64), false}}},
+		{outlined: true, items: []layoutItem{{a.lArmor, S(40), false}, {a.cbArmor, S(96), true}, {a.tArmorEnch, S(94), false}, {a.tThorns, S(64), false}, {a.bArmorGive, S(64), false}, {a.bEnchEdit, S(78), false}}},
 	}
 	ph, _ := flowBlocks(pBlocks, irx, 0, irw, bh, g, gi, op, false)
 	pac := RECT{int32(rx), qc.Top - int32(g) - int32(capH+ph+pad), int32(rx + rw), qc.Top - int32(g)}
@@ -867,6 +869,8 @@ func (a *App) onCommand(id, code int, ctl uintptr) {
 		a.give()
 	case idArmorGive:
 		a.giveArmor()
+	case idEnchEdit:
+		a.manageEnchants()
 	case idTheme:
 		a.setDark(IsOn(a.bTheme), true)
 	case idListToggle:
@@ -1869,7 +1873,7 @@ func (a *App) bedrockArmorStep(mat string) {
 
 // enchOpts: Thorns (Armor row) and Silk touch (Give row) apply to every max-enchant give.
 func (a *App) enchOpts() gear.Opts {
-	return gear.Opts{NoThorns: !IsOn(a.tThorns), SilkTouch: IsOn(a.tSilk)}
+	return gear.Opts{NoThorns: !IsOn(a.tThorns), SilkTouch: IsOn(a.tSilk), Custom: a.cfg.EnchantSets}
 }
 
 func (a *App) armorLabel() string {

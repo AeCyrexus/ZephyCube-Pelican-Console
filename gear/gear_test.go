@@ -102,3 +102,44 @@ func TestBedrockHand(t *testing.T) {
 		t.Fatal(c)
 	}
 }
+
+func TestCustom(t *testing.T) {
+	for _, e := range MaxEnchants("diamond_sword") {
+		if e.ID == "knockback" {
+			t.Fatal("sword default has knockback")
+		}
+	}
+	o := Opts{Custom: map[string][]Ench{"sword": {{"smite", 5}, {"knockback", 1}}, "boots": {}}}
+	p := Pick("netherite_sword", false, o)
+	if len(p) != 2 || p[0] != (Ench{"smite", 5}) || p[1] != (Ench{"knockback", 1}) {
+		t.Fatal(p)
+	}
+	if len(Pick("iron_boots", false, o)) != 0 {
+		t.Fatal("empty custom set should give no enchants")
+	}
+	if len(Pick("iron_helmet", false, o)) == 0 {
+		t.Fatal("uncustomized category lost defaults")
+	}
+	// silk opt with both fortune and silk in a custom set keeps one silk touch
+	o2 := Opts{SilkTouch: true, Custom: map[string][]Ench{"tool": {{"fortune", 3}, {"silk_touch", 1}}}}
+	if p := Pick("stone_pickaxe", false, o2); len(p) != 1 || p[0].ID != "silk_touch" {
+		t.Fatal(p)
+	}
+	for _, c := range Categories {
+		av := map[string]bool{}
+		for _, e := range c.Avail {
+			av[e.ID] = true
+		}
+		for _, e := range c.Default {
+			if !av[e.ID] {
+				t.Errorf("%s default %s not in Avail", c.Key, e.ID)
+			}
+		}
+	}
+	if CategoryOf("turtle_helmet").Key != "helmet" || CategoryOf("wooden_hoe").Key != "tool" || CategoryOf("golden_axe").Key != "axe" || CategoryOf("stone") != nil {
+		t.Fatal("category")
+	}
+	if Pretty(Ench{"bane_of_arthropods", 5}) != "Bane Of Arthropods V" {
+		t.Fatal(Pretty(Ench{"bane_of_arthropods", 5}))
+	}
+}

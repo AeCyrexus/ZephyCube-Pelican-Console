@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"syscall"
 	"unsafe"
+
+	"zephycube/pelicanconsole/gear"
 )
 
 type QuickCmd struct {
@@ -18,19 +20,20 @@ type QuickCmd struct {
 }
 
 type Config struct {
-	PanelURL      string            `json:"panel_url"`
-	APIKeyDPAPI   string            `json:"api_key_dpapi"` // encrypted with Windows DPAPI (current user)
-	IGN           string            `json:"ign"`
-	AdminAll      bool              `json:"admin_all"`
-	LastServer    string            `json:"last_server"`
-	LightMode     bool              `json:"light_mode"`
-	ListHidden    bool              `json:"list_hidden"`
-	HiddenServers []string          `json:"hidden_servers"`
-	EggFilter     string            `json:"egg_filter,omitempty"` // server list: show only this egg ("" = all)
-	Edition       map[string]string `json:"edition,omitempty"`    // server id → java|bedrock (manual override)
-	QuickVersion  int               `json:"quick_version"`
-	NoUpdateCheck bool              `json:"no_update_check"`
-	QuickCommands []QuickCmd        `json:"quick_commands"`
+	PanelURL      string                 `json:"panel_url"`
+	APIKeyDPAPI   string                 `json:"api_key_dpapi"` // encrypted with Windows DPAPI (current user)
+	IGN           string                 `json:"ign"`
+	AdminAll      bool                   `json:"admin_all"`
+	LastServer    string                 `json:"last_server"`
+	LightMode     bool                   `json:"light_mode"`
+	ListHidden    bool                   `json:"list_hidden"`
+	HiddenServers []string               `json:"hidden_servers"`
+	EnchantSets   map[string][]gear.Ench `json:"enchant_sets,omitempty"` // gear category → custom max-enchant set
+	EggFilter     string                 `json:"egg_filter,omitempty"`   // server list: show only this egg ("" = all)
+	Edition       map[string]string      `json:"edition,omitempty"`      // server id → java|bedrock (manual override)
+	QuickVersion  int                    `json:"quick_version"`
+	NoUpdateCheck bool                   `json:"no_update_check"`
+	QuickCommands []QuickCmd             `json:"quick_commands"`
 	apiKey        string
 }
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.7.0] - 2026-11-29
+### Added
+- **Enchants…** (Armor row): choose the max-enchant set and levels per gear type (helmet, chestplate, leggings, boots, sword, spear, axe, pickaxe/shovel/hoe, bow, crossbow, trident, mace, fishing rod, shears, elytra/shield). Saved in settings; "Default for this gear" / "Reset all" restore the built-in sets.
+### Changed
+- Swords no longer get Knockback by default (spears keep it).
+
 ## [1.6.3] - 2026-11-28
 ### Added
 - Egg filter above the server list ("All eggs" or one egg, remembered). Servers with an open console stay visible.
